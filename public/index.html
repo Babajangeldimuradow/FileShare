@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FileShare</title>
+<style>
+
+:root {
+  --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: 'Segoe UI', 'Roboto', Arial, sans-serif;
+
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a3e;
+  --accent: #6c63ff;
+  --accent2: #ff6584;
+  --accent3: #43e0a0;
+  --text: #e8e8f0;
+  --muted: #6b6b8a;
+  --danger: #ff4d6d;
+  --warning: #ffb347;
+}
+body.light {
+  --bg: #f0f2f8;
+  --surface: #ffffff;
+  --surface2: #e8eaf2;
+  --border: #d0d4e8;
+  --text: #1a1a2e;
+  --muted: #6b6b8a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:var(--font-main); min-height:100vh; }
+body::before {
+  content:''; position:fixed; inset:0;
+  background: radial-gradient(ellipse at 20% 20%, rgba(108,99,255,.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 80%, rgba(255,101,132,.06) 0%, transparent 50%);
+  pointer-events:none; z-index:0;
+}
+
+/* Autorizasiýa */
+#auth-screen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:100; padding:20px; }
+.auth-card {
+  background:var(--surface); border:1px solid var(--border); border-radius:24px;
+  padding:48px 40px; width:100%; max-width:420px; position:relative; overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.5); animation:fadeIn .4s ease;
+}
+.auth-card::before { content:''; position:absolute; top:-1px; left:20%; right:20%; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent); }
+.auth-logo { text-align:center; margin-bottom:24px; }
+.auth-icon { width:64px; height:64px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:18px; display:inline-flex; align-items:center; justify-content:center; font-size:28px; margin-bottom:14px; box-shadow:0 8px 24px rgba(108,99,255,.3); }
+.auth-logo h1 { font-family:var(--font-heading); font-size:28px; font-weight:800; }
+.auth-logo p { color:var(--muted); font-size:14px; margin-top:4px; }
+.lang-switcher { display:flex; gap:6px; justify-content:center; margin-bottom:20px; }
+.lang-btn { padding:5px 14px; border:1px solid var(--border); border-radius:100px; background:transparent; color:var(--muted); font-size:13px; cursor:pointer; transition:.2s; font-family:var(--font-main); }
+.lang-btn:hover { border-color:var(--accent); color:var(--accent); }
+.lang-btn.active { background:rgba(108,99,255,.15); border-color:var(--accent); color:var(--accent); font-weight:600; }
+
+.form-group { margin-bottom:16px; }
+.form-group label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.5px; }
+.form-group input, .form-group select, .form-group textarea {
+  width:100%; padding:12px 16px; background:var(--bg); border:1px solid var(--border);
+  border-radius:10px; color:var(--text); font-family:var(--font-main); font-size:15px; transition:.2s; outline:none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(108,99,255,.15); }
+.form-group select option { background:var(--surface2); }
+.form-group textarea { resize:vertical; min-height:80px; }
+
+.btn-primary { width:100%; padding:14px; background:linear-gradient(135deg,var(--accent),#8b84ff); border:none; border-radius:12px; color:#fff; font-family:var(--font-main); font-size:15px; font-weight:700; cursor:pointer; transition:.2s; margin-top:8px; }
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(108,99,255,.4); }
+.btn-sm { padding:7px 14px; border:none; border-radius:8px; font-size:13px; cursor:pointer; transition:.2s; font-family:var(--font-main); }
+.btn-green { background:rgba(67,224,160,.15); color:var(--accent3); border:1px solid rgba(67,224,160,.3); }
+.btn-green:hover { background:rgba(67,224,160,.25); }
+.btn-red { background:rgba(255,77,109,.1); color:var(--danger); border:1px solid rgba(255,77,109,.2); }
+.btn-red:hover { background:rgba(255,77,109,.2); }
+.btn-blue { background:rgba(108,99,255,.15); color:var(--accent); border:1px solid rgba(108,99,255,.3); }
+.btn-blue:hover { background:rgba(108,99,255,.25); }
+.btn-orange { background:rgba(255,179,71,.15); color:var(--warning); border:1px solid rgba(255,179,71,.3); }
+.btn-orange:hover { background:rgba(255,179,71,.25); }
+
+.msg { padding:10px 14px; border-radius:8px; font-size:13px; margin-top:12px; text-align:center; }
+.msg.error { background:rgba(255,77,109,.1); color:var(--danger); border:1px solid rgba(255,77,109,.2); }
+.msg.success { background:rgba(67,224,160,.1); color:var(--accent3); border:1px solid rgba(67,224,160,.2); }
+
+/* Nawbary */
+#app-screen { display:none; min-height:100vh; }
+.navbar { position:fixed; top:0; left:0; right:0; height:64px; background:rgba(10,10,15,.9); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); z-index:50; display:flex; align-items:center; padding:0 24px; gap:10px; }
+.nav-logo { font-family:var(--font-heading); font-weight:800; font-size:20px; margin-right:auto; }
+.nav-logo .accent { color:var(--accent); }
+.admin-badge { background:linear-gradient(135deg,var(--accent2),var(--warning)); color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px; margin-left:6px; }
+.nav-user { display:flex; align-items:center; gap:10px; padding:6px 14px; background:var(--surface); border:1px solid var(--border); border-radius:100px; }
+.avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; color:#fff; flex-shrink:0; overflow:hidden; }
+.nav-username { font-size:13px; font-weight:500; }
+.btn-logout { padding:7px 16px; background:transparent; border:1px solid var(--border); border-radius:8px; color:var(--muted); font-size:13px; cursor:pointer; transition:.2s; font-family:var(--font-main); }
+.btn-logout:hover { border-color:var(--danger); color:var(--danger); }
+.notif-bell { position:relative; cursor:pointer; padding:8px 10px; background:var(--surface); border:1px solid var(--border); border-radius:10px; font-size:18px; transition:.2s; user-select:none; }
+.notif-bell:hover { border-color:var(--accent); }
+.notif-count { position:absolute; top:-5px; right:-5px; background:var(--danger); color:#fff; font-size:10px; font-weight:700; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; }
+
+/* LAYOUT */
+.layout { display:flex; padding-top:64px; min-height:100vh; }
+.sidebar { width:230px; position:fixed; top:64px; left:0; bottom:0; background:var(--surface); border-right:1px solid var(--border); padding:20px 12px; display:flex; flex-direction:column; gap:4px; overflow-y:auto; }
+.sidebar-label { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); padding:0 10px; margin:12px 0 6px; font-weight:600; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; color:var(--muted); font-size:14px; font-weight:500; transition:.15s; border:none; background:transparent; width:100%; cursor:pointer; text-align:left; font-family:var(--font-main); }
+.nav-item:hover { background:var(--surface2); color:var(--text); }
+.nav-item.active { background:rgba(108,99,255,.15); color:var(--accent); }
+.nav-item .ni { font-size:18px; width:22px; text-align:center; flex-shrink:0; }
+.badge { background:var(--danger); color:#fff; font-size:10px; font-weight:700; padding:1px 6px; border-radius:100px; margin-left:auto; }
+
+.main { margin-left:230px; flex:1; padding:32px; }
+.page-header { margin-bottom:28px; }
+.page-header h2 { font-family:var(--font-heading); font-size:26px; font-weight:800; }
+.page-header p { color:var(--muted); font-size:14px; margin-top:4px; }
+.page-header-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; flex-wrap:wrap; gap:12px; }
+.page-header-row div h2 { font-family:var(--font-heading); font-size:26px; font-weight:800; }
+.page-header-row div p { color:var(--muted); font-size:14px; margin-top:4px; }
+
+/* STATS */
+.stats-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+.stats-bar-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; }
+.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; position:relative; overflow:hidden; }
+.stat-card::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+.stat-card:nth-child(1)::after { background:linear-gradient(90deg,var(--accent),transparent); }
+.stat-card:nth-child(2)::after { background:linear-gradient(90deg,var(--accent2),transparent); }
+.stat-card:nth-child(3)::after { background:linear-gradient(90deg,var(--accent3),transparent); }
+.stat-card:nth-child(4)::after { background:linear-gradient(90deg,var(--warning),transparent); }
+.s-value { font-family:var(--font-heading); font-size:32px; font-weight:800; }
+.s-label { color:var(--muted); font-size:13px; margin-top:4px; }
+
+/* CARDS */
+.cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; transition:.2s; }
+.card:hover { border-color:rgba(108,99,255,.3); transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.2); }
+.card-top { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.file-icon { width:44px; height:44px; border-radius:12px; background:rgba(108,99,255,.1); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.card-name { font-weight:500; font-size:14px; word-break:break-all; line-height:1.3; }
+.card-sub { color:var(--muted); font-size:12px; margin-top:2px; }
+.card-meta { display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:12px; }
+.card-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+/* USER CARD */
+.user-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; align-items:center; gap:16px; transition:.2s; margin-bottom:12px; }
+.user-card:hover { border-color:rgba(108,99,255,.3); }
+.big-avatar { width:52px; height:52px; border-radius:16px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#fff; flex-shrink:0; position:relative; overflow:hidden; }
+.online-dot { position:absolute; bottom:-2px; right:-2px; width:12px; height:12px; border-radius:50%; border:2px solid var(--surface); z-index:1; }
+.online-dot.online { background:var(--accent3); }
+.online-dot.offline { background:var(--muted); }
+.user-info { flex:1; min-width:0; }
+.user-fullname { font-weight:600; font-size:15px; }
+.user-login { color:var(--muted); font-size:13px; }
+.user-stats-row { display:flex; gap:12px; margin-top:6px; flex-wrap:wrap; }
+.ustat { font-size:12px; color:var(--muted); }
+.ustat span { color:var(--text); font-weight:600; }
+.online-label { font-size:11px; font-weight:600; padding:2px 8px; border-radius:100px; }
+.online-label.online { background:rgba(67,224,160,.15); color:var(--accent3); }
+.online-label.offline { background:rgba(107,107,138,.1); color:var(--muted); }
+
+/* TASK CARD */
+.task-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; transition:.2s; margin-bottom:12px; }
+.task-card:hover { border-color:rgba(108,99,255,.3); }
+.task-header { display:flex; align-items:start; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.task-title { font-family:var(--font-heading); font-weight:700; font-size:16px; }
+.task-desc { color:var(--muted); font-size:13px; margin-bottom:12px; line-height:1.5; }
+.status-badge { font-size:11px; font-weight:700; padding:3px 10px; border-radius:100px; flex-shrink:0; }
+.status-pending { background:rgba(255,179,71,.15); color:var(--warning); border:1px solid rgba(255,179,71,.3); }
+.status-done { background:rgba(67,224,160,.15); color:var(--accent3); border:1px solid rgba(67,224,160,.3); }
+.done-result { background:rgba(67,224,160,.05); border:1px solid rgba(67,224,160,.2); border-radius:10px; padding:12px 14px; margin-top:12px; }
+.done-result-title { font-size:12px; font-weight:600; color:var(--accent3); margin-bottom:6px; text-transform:uppercase; letter-spacing:.5px; }
+
+/* RATING */
+.rating-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:12px; display:flex; align-items:center; gap:16px; transition:.2s; }
+.rating-card:hover { border-color:rgba(108,99,255,.3); }
+.rating-rank { font-family:var(--font-heading); font-size:28px; font-weight:800; width:40px; text-align:center; flex-shrink:0; }
+.rank-1 { color:#FFD700; }
+.rank-2 { color:#C0C0C0; }
+.rank-3 { color:#CD7F32; }
+.rank-other { color:var(--muted); }
+.rating-info { flex:1; }
+.rating-name { font-weight:600; font-size:15px; }
+.rating-sub { color:var(--muted); font-size:13px; margin-top:2px; }
+.rating-bar { height:6px; background:var(--border); border-radius:100px; overflow:hidden; margin-top:8px; }
+.rating-bar-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent3)); border-radius:100px; transition:width .5s; }
+.rating-count { font-family:var(--font-heading); font-size:20px; font-weight:800; text-align:right; }
+.rating-count-label { font-size:11px; color:var(--muted); text-align:right; }
+
+/* NOTIF PANEL */
+.notif-panel { position:fixed; top:64px; right:0; width:380px; bottom:0; background:var(--surface); border-left:1px solid var(--border); z-index:40; transform:translateX(100%); transition:.3s; overflow-y:auto; padding:20px; }
+.notif-panel.open { transform:translateX(0); }
+.notif-panel-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.notif-panel-header h3 { font-family:var(--font-heading); font-weight:800; font-size:18px; }
+.notif-item { padding:14px; background:var(--surface2); border-radius:12px; margin-bottom:10px; border:1px solid var(--border); cursor:pointer; transition:.2s; }
+.notif-item:hover { border-color:rgba(108,99,255,.3); }
+.notif-item.unread { border-color:rgba(108,99,255,.3); background:rgba(108,99,255,.05); }
+.notif-msg { font-size:14px; font-weight:500; margin-bottom:4px; }
+.notif-time { font-size:12px; color:var(--muted); }
+
+/* MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:200; display:none; align-items:center; justify-content:center; padding:20px; }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:32px; width:100%; max-width:480px; position:relative; animation:fadeIn .2s ease; max-height:90vh; overflow-y:auto; }
+.modal h3 { font-family:var(--font-heading); font-weight:800; font-size:20px; margin-bottom:20px; }
+.modal-close { position:absolute; top:16px; right:16px; background:var(--surface2); border:none; color:var(--muted); width:32px; height:32px; border-radius:8px; cursor:pointer; font-size:16px; transition:.2s; }
+.modal-close:hover { color:var(--text); }
+.upload-zone { border:2px dashed var(--border); border-radius:12px; padding:24px; text-align:center; cursor:pointer; transition:.2s; }
+.upload-zone:hover { border-color:var(--accent); background:rgba(108,99,255,.05); }
+
+.alert { padding:12px 18px; border-radius:10px; font-size:14px; margin-bottom:20px; }
+.alert-warning { background:rgba(255,179,71,.1); color:var(--warning); border:1px solid rgba(255,179,71,.3); }
+
+.empty { text-align:center; padding:64px; color:var(--muted); }
+.empty-icon { font-size:56px; margin-bottom:12px; opacity:.4; }
+
+.toast { position:fixed; bottom:24px; right:24px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 20px; font-size:14px; z-index:999; transform:translateY(80px); opacity:0; transition:.3s cubic-bezier(.34,1.56,.64,1); max-width:320px; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+.toast.show { transform:translateY(0); opacity:1; }
+.toast.success { border-color:rgba(67,224,160,.3); color:var(--accent3); }
+.toast.error { border-color:rgba(255,77,109,.3); color:var(--danger); }
+
+.avatar-img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.profile-avatar { width:80px; height:80px; border-radius:20px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:700; color:#fff; margin:0 auto 16px; overflow:hidden; cursor:pointer; position:relative; border:3px solid var(--border); }
+.profile-avatar:hover::after { content:'📷'; position:absolute; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; font-size:28px; border-radius:17px; }
+
+.lang-nav { display:flex; gap:4px; }
+.lang-nav-btn { padding:4px 10px; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--muted); font-size:12px; cursor:pointer; transition:.2s; font-family:var(--font-main); }
+.lang-nav-btn:hover { border-color:var(--accent); color:var(--accent); }
+.lang-nav-btn.active { background:rgba(108,99,255,.15); border-color:var(--accent); color:var(--accent); }
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+</style>
+</head>
+<body>
+<script>
+if (localStorage.getItem('theme') === 'light') {
+  document.addEventListener('DOMContentLoaded', () => document.body.classList.add('light'));
+}
+</script>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-icon">📁</div>
+      <h1>File<span style="color:var(--accent)">Share</span></h1>
+      <p id="auth-subtitle">Iş topary ulgamy</p>
+    </div>
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('tk',this)">TM</button>
+      <button class="lang-btn" onclick="setLang('ru',this)">RU</button>
+      <button class="lang-btn" onclick="setLang('en',this)">EN</button>
+    </div>
+    <div class="form-group">
+      <label id="lbl-username">Login</label>
+      <input type="text" id="login-username" placeholder="Ulanyjy_ady">
+    </div>
+    <div class="form-group">
+      <label id="lbl-password">Parol</label>
+      <div style="position:relative">
+        <input type="password" id="login-password" placeholder="********" style="padding-right:44px">
+        <button type="button" onclick="togglePass()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;color:var(--muted)" id="pass-eye">👁️</button>
+      </div>
+    </div>
+    <button class="btn-primary" id="btn-login" onclick="doLogin()">Giriş</button>
+    <div id="login-msg"></div>
+  </div>
+</div>
+
+  <!-- APP -->
+  <div id="app-screen">
+    <nav class="navbar">
+      <div class="nav-logo">File<span class="accent">Share</span><span id="admin-badge" class="admin-badge" style="display:none">ADMIN</span></div>
+  <div id="notif-bell" class="notif-bell" onclick="toggleNotif()">
+    🔔
+    <div class="notif-count" id="notif-count"></div>
+  </div>
+      <div class="nav-user">
+        <div class="avatar" id="nav-avatar" style="cursor:pointer" onclick="openAvatarModal()" title="Surat üýtget">?</div>
+        <span class="nav-username" id="nav-username">—</span>
+      </div>
+      <div class="lang-nav">
+        <button class="lang-nav-btn active" id="lnb-tk" onclick="setLang('tk',null,'tk')">TM</button>
+        <button class="lang-nav-btn" id="lnb-ru" onclick="setLang('ru',null,'ru')">RU</button>
+        <button class="lang-nav-btn" id="lnb-en" onclick="setLang('en',null,'en')">EN</button>
+      </div>
+      <button class="btn-sm btn-blue" onclick="toggleTheme()" id="theme-btn" title="Tema">🌙</button>
+      <button class="btn-logout" id="btn-logout" onclick="doLogout()">Çykmak</button>
+    </nav>
+
+  <!-- Admin Notif Panel -->
+  <div class="notif-panel" id="notif-panel">
+    <div class="notif-panel-header">
+      <h3 id="np-title">🔔 Habarlar</h3>
+      <button class="btn-sm btn-blue" id="np-readall" onclick="readAllNotifs()">Hemmesini oka</button>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+
+  <!-- User Notif Panel -->
+  <div class="notif-panel" id="user-notif-panel">
+    <div class="notif-panel-header">
+      <h3 id="unp-title">🔔 Habarlarym</h3>
+      <button class="btn-sm btn-blue" id="unp-readall" onclick="readAllUserNotifs()">Hemmesini oka</button>
+    </div>
+    <div id="user-notif-list"></div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main" id="main-content"></main>
+  </div>
+</div>
+
+<!-- MODAL: Ulanyjy döret -->
+<div class="modal-overlay" id="modal-adduser">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-adduser')">✕</button>
+    <h3 id="m-adduser-title">👤 Ulanyjy Döret</h3>
+    <div class="form-group"><label id="m-lbl-fullname">Doly Ady</label><input type="text" id="new-fullname" placeholder="Ady Familiýasy"></div>
+    <div class="form-group"><label>Login</label><input type="text" id="new-username" placeholder="ulanyjy_ady"></div>
+    <div class="form-group"><label id="m-lbl-pass">Parol</label><input type="password" id="new-password" placeholder="min 4 harp"></div>
+    <button class="btn-primary" id="m-btn-create" onclick="createUser()">Döret</button>
+    <div id="adduser-msg"></div>
+  </div>
+</div>
+
+<!-- MODAL: Ulanyjy edit -->
+<div class="modal-overlay" id="modal-edituser">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-edituser')">✕</button>
+    <h3 id="m-edituser-title">✏️ Ulanyjy Üýtget</h3>
+    <input type="hidden" id="edit-user-id">
+    <div class="form-group"><label id="m-lbl-fullname2">Doly Ady</label><input type="text" id="edit-fullname"></div>
+    <div class="form-group"><label>Login</label><input type="text" id="edit-username"></div>
+    <div class="form-group"><label id="m-lbl-newpass">Täze Parol (boş goýsaň üýtgemeýär)</label><input type="password" id="edit-password"></div>
+    <button class="btn-primary" id="m-btn-save" onclick="updateUser()">Sakla</button>
+    <div id="edituser-msg"></div>
+  </div>
+</div>
+
+<!-- MODAL: Iş ugrat -->
+<div class="modal-overlay" id="modal-task">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-task')">✕</button>
+    <h3 id="m-task-title">📋 Iş Ugrat</h3>
+    <div class="form-group"><label id="m-lbl-user">Ulanyjy</label><select id="task-user"></select></div>
+    <div class="form-group"><label id="m-lbl-taskname">Iş Ady</label><input type="text" id="task-title"></div>
+    <div class="form-group"><label id="m-lbl-desc">Düşündiriş</label><textarea id="task-desc"></textarea></div>
+    <div class="form-group">
+      <label id="m-lbl-file">Faýl goş (islege görä)</label>
+      <div class="upload-zone" onclick="document.getElementById('task-file').click()">
+        <input type="file" id="task-file" style="display:none" onchange="document.getElementById('task-file-label').textContent='✅ '+this.files[0].name">
+        <div id="task-file-label">📎</div>
+      </div>
+    </div>
+    <button class="btn-primary" id="m-btn-send" onclick="sendTask()">Iber</button>
+    <div id="task-msg"></div>
+  </div>
+</div>
+
+<!-- MODAL: Taýar et -->
+<div class="modal-overlay" id="modal-done">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-done')">✕</button>
+    <h3 id="m-done-title">✅ Işi Taýar Et</h3>
+    <p id="m-done-sub" style="color:var(--muted);font-size:14px;margin-bottom:20px">Admin habarlanyar.</p>
+    <input type="hidden" id="done-task-id">
+    <div class="form-group"><label id="m-lbl-note">Habar (islege görä)</label><textarea id="done-note"></textarea></div>
+    <div class="form-group">
+      <label id="m-lbl-donefile">Taýar faýly ugrat (islege görä)</label>
+      <div class="upload-zone" onclick="document.getElementById('done-file').click()">
+        <input type="file" id="done-file" style="display:none" onchange="document.getElementById('done-file-label').textContent='✅ '+this.files[0].name">
+        <div id="done-file-label">📎</div>
+      </div>
+    </div>
+    <button class="btn-primary" id="m-btn-done" onclick="submitDone()">✅ Taýar Diý & Ugrat</button>
+    <div id="done-msg"></div>
+  </div>
+</div>
+
+<!-- MODAL: Avatar -->
+<div class="modal-overlay" id="modal-avatar">
+  <div class="modal" style="max-width:360px;text-align:center">
+    <button class="modal-close" onclick="closeModal('modal-avatar')">✕</button>
+    <h3 id="m-avatar-title">📷 Profil Suraty</h3>
+    <div class="profile-avatar" id="modal-avatar-preview" onclick="document.getElementById('avatar-file').click()">
+      <span id="modal-avatar-initials">?</span>
+    </div>
+    <p id="m-avatar-sub" style="color:var(--muted);font-size:13px;margin-bottom:16px">Surat saýlamak üçin ýokardaky aýla bas</p>
+    <input type="file" id="avatar-file" accept="image/*" style="display:none" onchange="previewAvatar(this)">
+    <button class="btn-primary" id="m-btn-saveavatar" onclick="uploadAvatar()" style="display:none">💾 Sakla</button>
+    <div id="avatar-msg"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentUser = null;
+let notifOpen = false;
+let userNotifOpen = false;
+let currentLang = localStorage.getItem('lang') || 'tk';
+
+// ===== TRANSLATIONS =====
+const T = {
+  tk: {
+    subtitle: 'Iş topary ulgamy',
+    login: 'Giriş', logout: 'Çykmak',
+    lbl_username: 'Login', lbl_password: 'Parol',
+    btn_login: 'Giriş',
+    err_fill: 'Meýdanlary dolduryň',
+    err_conn: 'Bağlanmak bolanok',
+
+    // sidebar admin
+    s_admin: 'Admin Panel',
+    s_dashboard: 'Baş sahypa', s_users: 'Ulanyjylar',
+    s_online: 'Online Panel', s_rating: 'Reýting',
+    s_tasks: 'Işler', s_sent: 'Iberilen Faýllar',
+    s_done: 'Taýar Faýllar', s_logs: 'Giriş Log',
+    // sidebar user
+    s_menu: 'Menýu', s_mytasks: 'Işlerim', s_files: 'Faýllar',
+
+    // pages
+    p_dashboard_admin: 'Admin Baş Sahypa 👨‍💼', p_dashboard_admin_sub: 'Ulgam doly gözegçiligi',
+    p_users: 'Ulanyjylar 👥', p_users_sub: 'Hasaplary dolandyr',
+    p_online: 'Online Panel 🟢', p_online_sub: 'Häzir kim online',
+    p_rating: 'Reýting 🏆', p_rating_sub: 'Iň köp iş tamamlan 5 ulanyjy',
+    p_tasks: 'Işler 📋', p_tasks_sub: 'Ulanyjalara iberilen işler',
+    p_sent: 'Iberilen Faýllar 📤', p_done_files: 'Taýar Faýllar 📥',
+    p_logs: 'Giriş Log 📊', p_logs_sub: 'Kim, haçan, haýsy IP-den girdi',
+    p_dashboard_user: 'Baş Sahypa 👋', p_mytasks: 'Işlerim 📋', p_mytasks_sub: 'Adminden gelen işler',
+    p_myfiles: 'Faýllar 📂', p_myfiles_sub: 'Siziň faýllaryňyz',
+
+    // stats
+    st_users: 'Ulanyjylar', st_online: 'Online', st_pending: 'Garaşýan Işler', st_done: 'Taýar Işler',
+    st_total: 'Jemi Işler', st_waiting: 'Garaşýan', st_files_: 'Faýllar',
+    st_files: 'Faýl', st_task: 'Iş', st_ready: 'Taýar',
+
+    // buttons
+    btn_create_user: '+ Ulanyjy Döret', btn_send_task: '+ Iş Ugrat',
+    btn_accept: '✅ Kabul et', btn_accepted: '✅ Kabul edildi',
+    btn_download: '⬇️ Göçür', btn_delete: '🗑️',
+    btn_edit: '✏️ Edit', btn_task: '📋 Iş',
+    btn_mark_done: '✅ Taýar Et', btn_readall: 'Hemmesini oka',
+
+    // modals
+    m_adduser: '👤 Ulanyjy Döret', m_edituser: '✏️ Ulanyjy Üýtget',
+    m_task: '📋 Iş Ugrat', m_done: '✅ Işi Taýar Et',
+    m_done_sub: 'Adminа habar iberilýär.',
+    m_avatar: '📷 Profil Suraty', m_avatar_sub: 'Surat saýlamak üçin ýokardaky aýla bas',
+    m_fullname: 'Doly Ady', m_pass: 'Parol', m_newpass: 'Täze Parol (boş goýsaň üýtgemeýär)',
+    m_user: 'Ulanyjy', m_taskname: 'Iş Ady', m_desc: 'Düşündiriş',
+    m_file: 'Faýl goş (islege görä)', m_note: 'Habar (islege görä)',
+    m_donefile: 'Taýar faýly ugrat (islege görä)',
+    btn_create: 'Döret', btn_save: 'Sakla', btn_send: 'Iber',
+    btn_saveavatar: '💾 Sakla',
+
+    // misc
+    no_files: 'Faýl ýok', no_tasks: 'Iş ýok', no_users: 'Ulanyjy ýok',
+    no_notif: 'Habar ýok', no_logs: 'Log ýok', no_rating: 'Heniz taýar iş ýok',
+    no_sent: 'Heniz faýl iberilmedi', no_done_files: 'Heniz taýar faýl ýok',
+    no_mytasks: 'Heniz iş ýok',
+    online_count: 'Online', offline_count: 'Offline', nobody_online: 'Hiç kim online däl', all_online: 'Ähli ulanyjylar online',
+    action_login: '🔓 Giriş', action_logout: '🔒 Çykyş',
+    col_user: 'Ulanyjy', col_action: 'Hereket', col_ip: 'IP Adres', col_time: 'Wagt', col_duration: 'Oturym wagty',
+    done_resp: '✅ Ulanyjydan gelen jogap', done_nofile: 'Faýl ugradylmady',
+    still_online: '🟢 Online',
+    warn_pending: 'sany garaşýan işiňiz bar!',
+    notif_title: '🔔 Habarlar', notif_my: '🔔 Habarlarym',
+    total_tasks: 'Jemi', task_done_time: 'Taýar',
+    toast_task_sent: '✅ Iş iberildi!', toast_user_created: '✅ Ulanyjy döredildi!',
+    toast_saved: '✅ Üýtgetmeler saklady!', toast_deleted: 'Pozuldy',
+    toast_accepted: '✅ Iş kabul edildi, ulanyja habar gönderildi!',
+    toast_avatar: '✅ Surat üýtgedildi!', toast_readall: 'Ähli habarlar okaldy',
+    toast_admin_notified: '✅ Admin habarlasdy!', toast_file_deleted: 'Faýl pozuldy',
+    confirm_delete_user: 'Bu ulanyjyny pozmak isleýäňizmi?',
+    confirm_delete_file: 'Bu faýly pozmak isleýäňizmi?',
+    err_fill_all: 'Ähli meýdanlary dolduryň', err_login_exists: 'Bu login eyyam bar',
+    err_task_title: 'Iş adyny ýazyň', err_no_users: 'Ulanyjy ýok',
+    recent_sent: 'Soňky Iberilen Faýllar', recent_tasks: 'Soňky Işler',
+    sent_count: 'sany', done_count: 'sany',
+  },
+  ru: {
+    subtitle: 'Система для рабочей команды',
+    login: 'Войти', logout: 'Выйти',
+    lbl_username: 'Логин', lbl_password: 'Пароль',
+    btn_login: 'Войти',
+    err_fill: 'Заполните поля',
+    err_conn: 'Ошибка подключения',
+
+    s_admin: 'Панель Админа',
+    s_dashboard: 'Главная', s_users: 'Пользователи',
+    s_online: 'Онлайн Панель', s_rating: 'Рейтинг',
+    s_tasks: 'Задания', s_sent: 'Отправленные файлы',
+    s_done: 'Готовые файлы', s_logs: 'Журнал входов',
+    s_menu: 'Меню', s_mytasks: 'Мои задания', s_files: 'Файлы',
+
+    p_dashboard_admin: 'Главная страница 👨‍💼', p_dashboard_admin_sub: 'Полное управление системой',
+    p_users: 'Пользователи 👥', p_users_sub: 'Управление аккаунтами',
+    p_online: 'Онлайн Панель 🟢', p_online_sub: 'Кто сейчас онлайн',
+    p_rating: 'Рейтинг 🏆', p_rating_sub: 'Топ 5 активных пользователей',
+    p_tasks: 'Задания 📋', p_tasks_sub: 'Отправленные задания',
+    p_sent: 'Отправленные файлы 📤', p_done_files: 'Готовые файлы 📥',
+    p_logs: 'Журнал входов 📊', p_logs_sub: 'Кто, когда и с какого IP',
+    p_dashboard_user: 'Главная 👋', p_mytasks: 'Мои задания 📋', p_mytasks_sub: 'Задания от администратора',
+    p_myfiles: 'Файлы 📂', p_myfiles_sub: 'Ваши файлы',
+
+    st_users: 'Пользователи', st_online: 'Онлайн', st_pending: 'Ожидающие', st_done: 'Готовые',
+    st_total: 'Всего заданий', st_waiting: 'Ожидающие', st_files_: 'Файлы',
+    st_files: 'Файлов', st_task: 'Заданий', st_ready: 'Готово',
+
+    btn_create_user: '+ Создать пользователя', btn_send_task: '+ Отправить задание',
+    btn_accept: '✅ Принять', btn_accepted: '✅ Принято',
+    btn_download: '⬇️ Скачать', btn_delete: '🗑️',
+    btn_edit: '✏️ Изменить', btn_task: '📋 Задание',
+    btn_mark_done: '✅ Готово', btn_readall: 'Прочитать все',
+
+    m_adduser: '👤 Создать пользователя', m_edituser: '✏️ Изменить пользователя',
+    m_task: '📋 Отправить задание', m_done: '✅ Отметить как готово',
+    m_done_sub: 'Администратор будет уведомлён.',
+    m_avatar: '📷 Фото профиля', m_avatar_sub: 'Нажмите на аватар чтобы выбрать фото',
+    m_fullname: 'Полное имя', m_pass: 'Пароль', m_newpass: 'Новый пароль (пусто — не менять)',
+    m_user: 'Пользователь', m_taskname: 'Название задания', m_desc: 'Описание',
+    m_file: 'Прикрепить файл (необязательно)', m_note: 'Сообщение (необязательно)',
+    m_donefile: 'Отправить готовый файл (необязательно)',
+    btn_create: 'Создать', btn_save: 'Сохранить', btn_send: 'Отправить',
+    btn_saveavatar: '💾 Сохранить',
+
+    no_files: 'Нет файлов', no_tasks: 'Нет заданий', no_users: 'Нет пользователей',
+    no_notif: 'Нет уведомлений', no_logs: 'Нет логов', no_rating: 'Нет завершённых заданий',
+    no_sent: 'Файлы не отправлены', no_done_files: 'Нет готовых файлов',
+    no_mytasks: 'Заданий пока нет',
+    online_count: 'Онлайн', offline_count: 'Офлайн', nobody_online: 'Никого нет онлайн', all_online: 'Все пользователи онлайн',
+    action_login: '🔓 Вход', action_logout: '🔒 Выход',
+    col_user: 'Пользователь', col_action: 'Действие', col_ip: 'IP адрес', col_time: 'Время', col_duration: 'Сессия',
+    done_resp: '✅ Ответ пользователя', done_nofile: 'Файл не прикреплён',
+    still_online: '🟢 Онлайн',
+    warn_pending: 'ожидающих заданий!',
+    notif_title: '🔔 Уведомления', notif_my: '🔔 Мои уведомления',
+    total_tasks: 'Всего', task_done_time: 'Готово',
+    toast_task_sent: '✅ Задание отправлено!', toast_user_created: '✅ Пользователь создан!',
+    toast_saved: '✅ Изменения сохранены!', toast_deleted: 'Удалено',
+    toast_accepted: '✅ Задание принято, пользователь уведомлён!',
+    toast_avatar: '✅ Фото обновлено!', toast_readall: 'Все уведомления прочитаны',
+    toast_admin_notified: '✅ Администратор уведомлён!', toast_file_deleted: 'Файл удалён',
+    confirm_delete_user: 'Удалить этого пользователя?',
+    confirm_delete_file: 'Удалить этот файл?',
+    err_fill_all: 'Заполните все поля', err_login_exists: 'Логин уже занят',
+    err_task_title: 'Введите название задания', err_no_users: 'Нет пользователей',
+    recent_sent: 'Последние отправленные файлы', recent_tasks: 'Последние задания',
+    sent_count: 'шт.', done_count: 'шт.',
+  },
+  en: {
+    subtitle: 'Team file sharing system',
+    login: 'Login', logout: 'Logout',
+    lbl_username: 'Username', lbl_password: 'Password',
+    btn_login: 'Sign In',
+    err_fill: 'Please fill in all fields',
+    err_conn: 'Connection error',
+
+    s_admin: 'Admin Panel',
+    s_dashboard: 'Dashboard', s_users: 'Users',
+    s_online: 'Online Panel', s_rating: 'Rating',
+    s_tasks: 'Tasks', s_sent: 'Sent Files',
+    s_done: 'Completed Files', s_logs: 'Access Logs',
+    s_menu: 'Menu', s_mytasks: 'My Tasks', s_files: 'Files',
+
+    p_dashboard_admin: 'Admin Dashboard 👨‍💼', p_dashboard_admin_sub: 'Full system overview',
+    p_users: 'Users 👥', p_users_sub: 'Manage accounts',
+    p_online: 'Online Panel 🟢', p_online_sub: 'Who is online now',
+    p_rating: 'Rating 🏆', p_rating_sub: 'Top 5 most active users',
+    p_tasks: 'Tasks 📋', p_tasks_sub: 'Tasks sent to users',
+    p_sent: 'Sent Files 📤', p_done_files: 'Completed Files 📥',
+    p_logs: 'Access Logs 📊', p_logs_sub: 'Who, when, and from which IP',
+    p_dashboard_user: 'Dashboard 👋', p_mytasks: 'My Tasks 📋', p_mytasks_sub: 'Tasks from admin',
+    p_myfiles: 'Files 📂', p_myfiles_sub: 'Your files',
+
+    st_users: 'Users', st_online: 'Online', st_pending: 'Pending Tasks', st_done: 'Completed',
+    st_total: 'Total Tasks', st_waiting: 'Pending', st_files_: 'Files',
+    st_files: 'Files', st_task: 'Tasks', st_ready: 'Done',
+
+    btn_create_user: '+ Create User', btn_send_task: '+ Send Task',
+    btn_accept: '✅ Accept', btn_accepted: '✅ Accepted',
+    btn_download: '⬇️ Download', btn_delete: '🗑️',
+    btn_edit: '✏️ Edit', btn_task: '📋 Task',
+    btn_mark_done: '✅ Mark Done', btn_readall: 'Mark all read',
+
+    m_adduser: '👤 Create User', m_edituser: '✏️ Edit User',
+    m_task: '📋 Send Task', m_done: '✅ Mark as Done',
+    m_done_sub: 'Admin will be notified.',
+    m_avatar: '📷 Profile Photo', m_avatar_sub: 'Click on the avatar to choose a photo',
+    m_fullname: 'Full Name', m_pass: 'Password', m_newpass: 'New Password (leave blank to keep)',
+    m_user: 'User', m_taskname: 'Task Title', m_desc: 'Description',
+    m_file: 'Attach file (optional)', m_note: 'Message (optional)',
+    m_donefile: 'Upload completed file (optional)',
+    btn_create: 'Create', btn_save: 'Save', btn_send: 'Send',
+    btn_saveavatar: '💾 Save',
+
+    no_files: 'No files', no_tasks: 'No tasks', no_users: 'No users',
+    no_notif: 'No notifications', no_logs: 'No logs', no_rating: 'No completed tasks yet',
+    no_sent: 'No files sent yet', no_done_files: 'No completed files yet',
+    no_mytasks: 'No tasks yet',
+    online_count: 'Online', offline_count: 'Offline', nobody_online: 'Nobody is online', all_online: 'All users are online',
+    action_login: '🔓 Login', action_logout: '🔒 Logout',
+    col_user: 'User', col_action: 'Action', col_ip: 'IP Address', col_time: 'Time', col_duration: 'Session',
+    done_resp: '✅ User response', done_nofile: 'No file attached',
+    still_online: '🟢 Online',
+    warn_pending: 'pending tasks!',
+    notif_title: '🔔 Notifications', notif_my: '🔔 My Notifications',
+    total_tasks: 'Total', task_done_time: 'Done',
+    toast_task_sent: '✅ Task sent!', toast_user_created: '✅ User created!',
+    toast_saved: '✅ Changes saved!', toast_deleted: 'Deleted',
+    toast_accepted: '✅ Task accepted, user notified!',
+    toast_avatar: '✅ Photo updated!', toast_readall: 'All notifications marked as read',
+    toast_admin_notified: '✅ Admin notified!', toast_file_deleted: 'File deleted',
+    confirm_delete_user: 'Delete this user?',
+    confirm_delete_file: 'Delete this file?',
+    err_fill_all: 'Fill in all fields', err_login_exists: 'Username already taken',
+    err_task_title: 'Enter a task title', err_no_users: 'No users found',
+    recent_sent: 'Recent Sent Files', recent_tasks: 'Recent Tasks',
+    sent_count: '', done_count: '',
+  }
+};
+
+function t(key) { return (T[currentLang] || T.tk)[key] || T.tk[key] || key; }
+
+function setLang(lang, authBtn, navCode) {
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+
+  // Update auth screen lang buttons
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  if (authBtn) authBtn.classList.add('active');
+
+  // Update nav lang buttons
+  ['tk','ru','en'].forEach(l => {
+    const b = document.getElementById('lnb-'+l);
+    if (b) b.classList.toggle('active', l === lang);
+  });
+  // Sync auth buttons too
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.toLowerCase() === (lang === 'tk' ? 'tm' : lang));
+  });
+
+  applyLangToStatic();
+  if (currentUser) rebuildUI();
+}
+
+function applyLangToStatic() {
+  const els = {
+    'auth-subtitle': t('subtitle'),
+    'lbl-username': t('lbl_username'), 'lbl-password': t('lbl_password'),
+    'btn-login': t('btn_login'), 'btn-logout': t('logout'),
+    'np-title': t('notif_title'), 'np-readall': t('btn_readall'),
+    'unp-title': t('notif_my'), 'unp-readall': t('btn_readall'),
+    'm-adduser-title': t('m_adduser'), 'm-edituser-title': t('m_edituser'),
+    'm-lbl-fullname': t('m_fullname'), 'm-lbl-fullname2': t('m_fullname'),
+    'm-lbl-pass': t('m_pass'), 'm-lbl-newpass': t('m_newpass'),
+    'm-task-title': t('m_task'), 'm-lbl-user': t('m_user'),
+    'm-lbl-taskname': t('m_taskname'), 'm-lbl-desc': t('m_desc'),
+    'm-lbl-file': t('m_file'), 'm-btn-send': t('btn_send'),
+    'm-btn-create': t('btn_create'), 'm-btn-save': t('btn_save'),
+    'm-done-title': t('m_done'), 'm-done-sub': t('m_done_sub'),
+    'm-lbl-note': t('m_note'), 'm-lbl-donefile': t('m_donefile'),
+    'm-btn-done': `✅ ${t('btn_mark_done')}`,
+    'm-avatar-title': t('m_avatar'), 'm-avatar-sub': t('m_avatar_sub'),
+    'm-btn-saveavatar': t('btn_saveavatar'),
+    'task-file-label': `📎 ${t('m_file')}`, 'done-file-label': `📎 ${t('m_donefile')}`,
+  };
+  Object.entries(els).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  });
+}
+
+function rebuildUI() {
+  if (!currentUser) return;
+  if (currentUser.role === 'admin') buildAdminSidebar();
+  else buildUserSidebar();
+}
+
+// ===== UTILS =====
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(() => t.className = 'toast', 3000);
+}
+function formatSize(b) {
+  if (!b) return '0B';
+  if (b < 1024) return b+'B';
+  if (b < 1048576) return (b/1024).toFixed(1)+'KB';
+  return (b/1048576).toFixed(1)+'MB';
+}
+function timeAgo(d) {
+  if (!d) return '';
+  const s = (Date.now()-new Date(d))/1000;
+  if (s < 60) return currentLang==='ru'?'Только что':currentLang==='en'?'Just now':'Az öň';
+  const mins = Math.floor(s/60), hrs = Math.floor(s/3600), days = Math.floor(s/86400);
+  if (currentLang==='ru') {
+    if (s<3600) return mins+' мин назад';
+    if (s<86400) return hrs+' ч назад';
+    return days+' дн назад';
+  } else if (currentLang==='en') {
+    if (s<3600) return mins+' min ago';
+    if (s<86400) return hrs+' hr ago';
+    return days+' d ago';
+  } else {
+    if (s<3600) return mins+' min öň';
+    if (s<86400) return hrs+' sagat öň';
+    return days+' gün öň';
+  }
+}
+function fileIcon(mime='') {
+  if (mime.startsWith('image/')) return '🖼️';
+  if (mime.startsWith('video/')) return '🎬';
+  if (mime.startsWith('audio/')) return '🎵';
+  if (mime.includes('pdf')) return '📕';
+  if (mime.includes('zip')||mime.includes('rar')) return '📦';
+  if (mime.includes('word')||mime.includes('document')) return '📝';
+  if (mime.includes('sheet')||mime.includes('excel')) return '📊';
+  return '📄';
+}
+function initials(name) {
+  return (name||'?').split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2);
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function emptyHTML(icon, text) {
+  return `<div class="empty"><div class="empty-icon">${icon}</div><p>${text}</p></div>`;
+}
+function avatarHTML(u, size=52, radius=16) {
+  const style = `width:${size}px;height:${size}px;border-radius:${radius}px;object-fit:cover`;
+  return u.avatar
+    ? `<img src="${u.avatar}" style="${style}" onerror="this.style.display='none'">`
+    : initials(u.fullname||u.username||'?');
+}
+
+// ===== AUTH =====
+async function doLogin() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  const msg = document.getElementById('login-msg');
+  if (!username||!password) { msg.innerHTML=`<div class="msg error">${t('err_fill')}</div>`; return; }
+  try {
+    const r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+    const d = await r.json();
+    if (!r.ok) { msg.innerHTML=`<div class="msg error">${d.error}</div>`; return; }
+    currentUser = d.user;
+    showApp();
+  } catch(e) { msg.innerHTML=`<div class="msg error">${t('err_conn')}</div>`; }
+}
+async function doLogout() {
+  await fetch('/api/logout',{method:'POST'});
+  currentUser = null;
+  document.getElementById('auth-screen').style.display='flex';
+  document.getElementById('app-screen').style.display='none';
+}
+document.getElementById('login-password').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function togglePass() {
+  const inp = document.getElementById('login-password');
+  const eye = document.getElementById('pass-eye');
+  inp.type = inp.type==='password' ? 'text' : 'password';
+  eye.textContent = inp.type==='password' ? '👁️' : '🙈';
+}
+
+// ===== APP =====
+function showApp() {
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app-screen').style.display='block';
+  updateNavAvatar(currentUser);
+  document.getElementById('nav-username').textContent = currentUser.fullname;
+  setLang(currentLang);
+  if (currentUser.role === 'admin') {
+    document.getElementById('admin-badge').style.display='';
+    document.getElementById('notif-bell').style.display='';
+    buildAdminSidebar();
+    showPage('admin-dashboard');
+    pollNotifs();
+  } else {
+    document.getElementById('user-notif-bell').style.display='';
+    buildUserSidebar();
+    showPage('user-dashboard');
+    pollUserTasks();
+    pollUserNotifs();
+    startHeartbeat();
+  }
+}
+function startHeartbeat() {
+  setInterval(() => fetch('/api/heartbeat',{method:'POST'}), 60000);
+}
+
+// ===== SIDEBARS =====
+function buildAdminSidebar() {
+  document.getElementById('sidebar').innerHTML = `
+    <span class="sidebar-label">${t('s_admin')}</span>
+    <button class="nav-item active" onclick="showPage('admin-dashboard',this)"><span class="ni">🏠</span>${t('s_dashboard')}</button>
+    <button class="nav-item" onclick="showPage('admin-users',this)"><span class="ni">👥</span>${t('s_users')}</button>
+    <button class="nav-item" onclick="showPage('admin-online',this)"><span class="ni">🟢</span>${t('s_online')}</button>
+    <button class="nav-item" onclick="showPage('admin-rating',this)"><span class="ni">🏆</span>${t('s_rating')}</button>
+    <button class="nav-item" onclick="showPage('admin-tasks',this)"><span class="ni">📋</span>${t('s_tasks')}</button>
+    <button class="nav-item" onclick="showPage('admin-sent-files',this)"><span class="ni">📤</span>${t('s_sent')}</button>
+    <button class="nav-item" onclick="showPage('admin-done-files',this)"><span class="ni">📥</span>${t('s_done')}</button>
+    <button class="nav-item" onclick="showPage('admin-logs',this)"><span class="ni">📊</span>${t('s_logs')}</button>
+  `;
+}
+function buildUserSidebar() {
+  document.getElementById('sidebar').innerHTML = `
+    <span class="sidebar-label">${t('s_menu')}</span>
+    <button class="nav-item active" onclick="showPage('user-dashboard',this)"><span class="ni">🏠</span>${t('s_dashboard')}</button>
+    <button class="nav-item" onclick="showPage('user-tasks',this)"><span class="ni">📋</span>${t('s_mytasks')} <span class="badge" id="task-badge" style="display:none">0</span></button>
+    <button class="nav-item" onclick="showPage('user-files',this)"><span class="ni">📂</span>${t('s_files')}</button>
+  `;
+}
+
+// ===== PAGE ROUTER =====
+function showPage(name, btn) {
+  if (btn) {
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  ({
+    'admin-dashboard'  : renderAdminDashboard,
+    'admin-users'      : renderAdminUsers,
+    'admin-online'     : renderAdminOnline,
+    'admin-rating'     : renderAdminRating,
+    'admin-tasks'      : renderAdminTasks,
+    'admin-sent-files' : renderAdminSentFiles,
+    'admin-done-files' : renderAdminDoneFiles,
+    'admin-logs'       : renderAdminLogs,
+    'user-dashboard'   : renderUserDashboard,
+    'user-tasks'       : renderUserTasks,
+    'user-files'       : renderUserFiles,
+  })[name]?.();
+}
+
+// ==================== ADMIN PAGES ====================
+
+async function renderAdminDashboard() {
+  const mc = document.getElementById('main-content');
+  const [ur, fr, tr] = await Promise.all([fetch('/api/admin/users'),fetch('/api/admin/files'),fetch('/api/admin/tasks')]);
+  const users = await ur.json(), files = await fr.json(), tasks = await tr.json();
+  const pending = tasks.filter(t=>t.status==='pending').length;
+  const done = tasks.filter(t=>t.status==='done').length;
+  const online = users.filter(u=>u.online).length;
+  mc.innerHTML = `
+    <div class="page-header"><h2>${t('p_dashboard_admin')}</h2><p>${t('p_dashboard_admin_sub')}</p></div>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="s-value">${users.length}</div><div class="s-label">${t('st_users')}</div></div>
+      <div class="stat-card"><div class="s-value" style="color:var(--accent3)">${online}</div><div class="s-label">${t('st_online')}</div></div>
+      <div class="stat-card"><div class="s-value" style="color:var(--warning)">${pending}</div><div class="s-label">${t('st_pending')}</div></div>
+      <div class="stat-card"><div class="s-value" style="color:var(--accent3)">${done}</div><div class="s-label">${t('st_done')}</div></div>
+    </div>
+    <div class="page-header"><h2 style="font-size:18px">${t('recent_sent')}</h2></div>
+    <div class="cards-grid">${files.filter(f=>f.uploadedBy==='admin'||f.uploaded_by==='admin').slice(0,6).map(f=>renderFileCard(f,true)).join('') || emptyHTML('📭',t('no_sent'))}</div>
+  `;
+}
+
+async function renderAdminUsers() {
+  const mc = document.getElementById('main-content');
+  mc.innerHTML = `
+    <div class="page-header-row">
+      <div><h2>${t('p_users')}</h2><p>${t('p_users_sub')}</p></div>
+      <button class="btn-sm btn-green" onclick="openModal('modal-adduser')">${t('btn_create_user')}</button>
+    </div>
+    <div id="users-list">...</div>
+  `;
+  loadUsersTable();
+}
+
+async function loadUsersTable() {
+  const r = await fetch('/api/admin/users');
+  const users = await r.json();
+  const el = document.getElementById('users-list');
+  if (!el) return;
+  if (!users.length) { el.innerHTML = emptyHTML('👤',t('no_users')); return; }
+  el.innerHTML = users.map(u=>`
+    <div class="user-card">
+      <div class="big-avatar">
+        ${avatarHTML(u)}
+        <div class="online-dot ${u.online?'online':'offline'}"></div>
+      </div>
+      <div class="user-info">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="user-fullname">${u.fullname}</div>
+          <span class="online-label ${u.online?'online':'offline'}">${u.online?'🟢 '+t('st_online'):'⚫ '+t('offline_count')}</span>
+        </div>
+        <div class="user-login">@${u.username}</div>
+        <div class="user-stats-row">
+          <div class="ustat">${t('st_files')}: <span>${u.filesCount}</span></div>
+          <div class="ustat">${t('st_task')}: <span>${u.taskCount}</span></div>
+          <div class="ustat">${t('st_ready')}: <span>${u.doneCount}</span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn-sm btn-blue" onclick="openTaskModalFor('${u.id}')">${t('btn_task')}</button>
+        <button class="btn-sm btn-orange" onclick="openEditUser('${u.id}','${u.fullname}','${u.username}')">${t('btn_edit')}</button>
+        <button class="btn-sm btn-red" onclick="deleteUser('${u.id}')">${t('btn_delete')}</button>
+      </div>
+    </div>`).join('');
+}
+
+async function renderAdminOnline() {
+  const mc = document.getElementById('main-content');
+  mc.innerHTML = `
+    <div class="page-header"><h2>${t('p_online')}</h2><p>${t('p_online_sub')}</p></div>
+    <div id="online-list">...</div>
+  `;
+  const r = await fetch('/api/admin/users');
+  const users = await r.json();
+  const el = document.getElementById('online-list');
+  if (!el) return;
+  const online = users.filter(u=>u.online), offline = users.filter(u=>!u.online);
+  el.innerHTML = `
+    <div style="margin-bottom:8px;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px">🟢 ${t('online_count')} — ${online.length}</div>
+    ${online.map(u=>renderOnlineCard(u)).join('') || `<div style="color:var(--muted);font-size:14px;padding:12px 0;margin-bottom:16px">${t('nobody_online')}</div>`}
+    <div style="margin:16px 0 8px;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px">⚫ ${t('offline_count')} — ${offline.length}</div>
+    ${offline.map(u=>renderOnlineCard(u)).join('') || `<div style="color:var(--muted);font-size:14px;padding:12px 0">${t('all_online')}</div>`}
+  `;
+}
+
+function renderOnlineCard(u) {
+  return `<div class="user-card">
+    <div class="big-avatar">${avatarHTML(u)}<div class="online-dot ${u.online?'online':'offline'}"></div></div>
+    <div class="user-info">
+      <div class="user-fullname">${u.fullname}</div>
+      <div class="user-login">@${u.username}</div>
+    </div>
+    <span class="online-label ${u.online?'online':'offline'}">${u.online?'🟢 '+t('online_count'):'⚫ '+t('offline_count')}</span>
+  </div>`;
+}
+
+async function renderAdminRating() {
+  const mc = document.getElementById('main-content');
+  const r = await fetch('/api/admin/rating');
+  const rating = await r.json();
+  const maxDone = rating[0]?.doneCount || 1;
+  const medals = ['🥇','🥈','🥉'];
+  mc.innerHTML = `
+    <div class="page-header"><h2>${t('p_rating')}</h2><p>${t('p_rating_sub')}</p></div>
+    ${rating.length ? rating.map((u,i)=>`
+      <div class="rating-card">
+        <div class="rating-rank ${i<3?'rank-'+(i+1):'rank-other'}">${i<3?medals[i]:i+1}</div>
+        <div class="big-avatar" style="width:44px;height:44px;font-size:16px">${avatarHTML(u,44,14)}<div class="online-dot ${u.online?'online':'offline'}"></div></div>
+        <div class="rating-info">
+          <div class="rating-name">${u.fullname}</div>
+          <div class="rating-sub">@${u.username} · ${t('total_tasks')}: ${u.totalCount}</div>
+          <div class="rating-bar"><div class="rating-bar-fill" style="width:${maxDone>0?(u.doneCount/maxDone*100):0}%"></div></div>
+        </div>
+        <div>
+          <div class="rating-count">${u.doneCount}</div>
+          <div class="rating-count-label">${t('task_done_time')}</div>
+        </div>
+      </div>`).join('') : emptyHTML('🏆',t('no_rating'))}
+  `;
+}
+
+async function renderAdminTasks() {
+  const mc = document.getElementById('main-content');
+  mc.innerHTML = `
+    <div class="page-header-row">
+      <div><h2>${t('p_tasks')}</h2><p>${t('p_tasks_sub')}</p></div>
+      <button class="btn-sm btn-green" onclick="openTaskModal()">${t('btn_send_task')}</button>
+    </div>
+    <div id="tasks-list">...</div>
+  `;
+  loadAdminTasks();
+}
+
+async function loadAdminTasks() {
+  const r = await fetch('/api/admin/tasks');
+  const tasks = await r.json();
+  const el = document.getElementById('tasks-list');
+  if (!el) return;
+  if (!tasks.length) { el.innerHTML = emptyHTML('📋',t('no_tasks')); return; }
+  el.innerHTML = tasks.map(task=>`
+    <div class="task-card">
+      <div class="task-header">
+        <div>
+          <div class="task-title">${task.title}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">👤 ${task.assignedName} · ${timeAgo(task.createdAt)}</div>
+        </div>
+        <div class="status-badge ${task.status==='done'?'status-done':'status-pending'}">${task.status==='done'?'✅ '+t('st_ready'):'⏳ '+t('st_waiting')}</div>
+      </div>
+      ${task.description?`<div class="task-desc">${task.description}</div>`:''}
+      ${task.file?`<div style="margin-bottom:10px"><a href="/uploads/${task.file.filename}" download="${task.file.originalName}" class="btn-sm btn-blue">${t('btn_download')} ${task.file.originalName}</a></div>`:''}
+      ${task.status==='done'?`
+        <div class="done-result">
+          <div class="done-result-title">${t('done_resp')}</div>
+          ${task.doneNote?`<div style="font-size:13px;margin-bottom:8px">💬 ${task.doneNote}</div>`:''}
+          ${task.doneFile?`<a href="/uploads/${task.doneFile.filename}" download="${task.doneFile.originalName}" class="btn-sm btn-green">${t('btn_download')} ${task.doneFile.originalName}</a>`:`<span style="font-size:12px;color:var(--muted)">${t('done_nofile')}</span>`}
+          <div style="font-size:12px;color:var(--muted);margin-top:6px">${timeAgo(task.doneAt)}</div>
+        </div>`:''}
+    </div>`).join('');
+}
+
+async function renderAdminSentFiles() {
+  const mc = document.getElementById('main-content');
+  const r = await fetch('/api/admin/files');
+  const files = await r.json();
+  const sent = files.filter(f=>f.uploadedBy==='admin'||f.uploaded_by==='admin');
+  mc.innerHTML = `
+    <div class="page-header"><h2>${t('p_sent')}</h2><p>${sent.length} ${t('sent_count')}</p></div>
+    <div class="cards-grid">${sent.map(f=>renderFileCard(f,true)).join('') || emptyHTML('📭',t('no_sent'))}</div>
+  `;
+}
+
+async function renderAdminDoneFiles() {
+  const mc = document.getElementById('main-content');
+  const r = await fetch('/api/admin/tasks');
+  const tasks = await r.json();
+  const doneTasks = tasks.filter(t=>t.status==='done' && t.doneFile);
+  mc.innerHTML = `
+    <div class="page-header"><h2>${t('p_done_files')}</h2><p>${doneTasks.length} ${t('done_count')}</p></div>
+    ${doneTasks.length ? doneTasks.map(task=>`
+      <div class="task-card">
+        <div class="task-header">
+          <div>
+            <div class="task-title">${task.title}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">👤 ${task.assignedName} · ${timeAgo(task.doneAt)}</div>
+          </div>
+          <div class="status-badge status-done">✅ ${t('st_ready')}</div>
+        </div>
+        ${task.doneNote?`<div class="task-desc">💬 ${task.doneNote}</div>`:''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a href="/uploads/${task.doneFile.filename}" download="${task.doneFile.originalName}" class="btn-sm btn-green">${t('btn_download')} ${task.doneFile.originalName}</a>
+          ${!task.accepted?`<button class="btn-sm btn-blue" onclick="acceptTask('${task.id}',this)">${t('btn_accept')}</button>`:`<span style="font-size:12px;color:var(--accent3);padding:4px 8px">${t('btn_accepted')}</span>`}
+        </div>
+      </div>`).join('') : emptyHTML('📥',t('no_done_files'))}
+  `;
+}
+
+// ===== LOGS PAGE =====
+async function renderAdminLogs() {
+  const mc = document.getElementById('main-content');
+  mc.innerHTML = `
+    <div class="page-header-row">
+      <div><h2>${t('p_logs')}</h2><p>${t('p_logs_sub')}</p></div>
+      <input type="text" id="log-search" placeholder="🔍 ..." oninput="filterLogs()" style="padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;outline:none;width:200px">
+    </div>
+    <div id="logs-table">...</div>
+  `;
+  await loadLogs();
+}
+
+let allLogs = [];
+async function loadLogs() {
+  const r = await fetch('/api/admin/logs');
+  allLogs = await r.json();
+  renderLogsTable(allLogs);
+}
+function filterLogs() {
+  const q = document.getElementById('log-search')?.value.toLowerCase() || '';
+  renderLogsTable(q ? allLogs.filter(l => l.fullname.toLowerCase().includes(q)||l.username.toLowerCase().includes(q)||(l.ip||'').includes(q)) : allLogs);
+}
+function renderLogsTable(logs) {
+  const el = document.getElementById('logs-table');
+  if (!el) return;
+  if (!logs.length) { el.innerHTML = emptyHTML('📊',t('no_logs')); return; }
+  const sessions = {};
+  [...logs].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).forEach(l=>{
+    if (!sessions[l.user_id]) sessions[l.user_id] = [];
+    sessions[l.user_id].push(l);
+  });
+  el.innerHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden">
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr style="border-bottom:1px solid var(--border)">
+            <th style="padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600">${t('col_user')}</th>
+            <th style="padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600">${t('col_action')}</th>
+            <th style="padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600">${t('col_ip')}</th>
+            <th style="padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600">${t('col_time')}</th>
+            <th style="padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600">${t('col_duration')}</th>
+          </tr></thead>
+          <tbody>${logs.map(l=>{
+            let duration = '—';
+            if (l.action==='login') {
+              const ul = sessions[l.user_id]||[];
+              const idx = ul.findIndex(x=>x.id===l.id);
+              const next = ul.slice(idx+1).find(x=>x.action==='logout');
+              if (next) {
+                const diff = (new Date(next.created_at)-new Date(l.created_at))/1000;
+                duration = diff<60?Math.floor(diff)+'s':diff<3600?Math.floor(diff/60)+'min':(diff/3600).toFixed(1)+(currentLang==='en'?'h':'sag');
+              } else duration = `<span style="color:var(--accent3)">${t('still_online')}</span>`;
+            }
+            return `<tr style="border-bottom:1px solid rgba(42,42,62,.4)" onmouseover="this.style.background='rgba(255,255,255,.02)'" onmouseout="this.style.background=''">
+              <td style="padding:12px 16px"><div style="font-weight:500;font-size:14px">${l.fullname}</div><div style="font-size:12px;color:var(--muted)">@${l.username}</div></td>
+              <td style="padding:12px 16px"><span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:100px;${l.action==='login'?'background:rgba(67,224,160,.15);color:var(--accent3);border:1px solid rgba(67,224,160,.3)':'background:rgba(255,77,109,.1);color:var(--danger);border:1px solid rgba(255,77,109,.2)'}">${l.action==='login'?t('action_login'):t('action_logout')}</span></td>
+              <td style="padding:12px 16px;font-size:13px;font-family:monospace;color:var(--muted)">${l.ip||'—'}</td>
+              <td style="padding:12px 16px;font-size:13px;color:var(--muted)">${formatDateTime(l.created_at)}</td>
+              <td style="padding:12px 16px;font-size:13px">${l.action==='login'?duration:'—'}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+function formatDateTime(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return dt.toLocaleDateString()+ ' ' +dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+
+// ==================== USER PAGES ====================
+
+async function renderUserDashboard() {
+  const mc = document.getElementById('main-content');
+  const [tr, fr] = await Promise.all([fetch('/api/tasks'),fetch('/api/files')]);
+  const tasks = await tr.json(), files = await fr.json();
+  const pending = tasks.filter(t=>t.status==='pending').length;
+  mc.innerHTML = `
+    <div class="page-header"><h2>${t('p_dashboard_user')}</h2><p>${currentUser.fullname}</p></div>
+    <div class="stats-bar-3">
+      <div class="stat-card"><div class="s-value">${tasks.length}</div><div class="s-label">${t('st_total')}</div></div>
+      <div class="stat-card"><div class="s-value" style="color:var(--warning)">${pending}</div><div class="s-label">${t('st_waiting')}</div></div>
+      <div class="stat-card"><div class="s-value">${files.length}</div><div class="s-label">${t('st_files_')}</div></div>
+    </div>
+    ${pending>0?`<div class="alert alert-warning">⚠️ <b>${pending}</b> ${t('warn_pending')}</div>`:''}
+    <div class="page-header"><h2 style="font-size:18px">${t('recent_tasks')}</h2></div>
+    ${tasks.slice(0,3).map(renderTaskCard).join('') || emptyHTML('📋',t('no_mytasks'))}
+  `;
+}
+
+async function renderUserTasks() {
+  const mc = document.getElementById('main-content');
+  const r = await fetch('/api/tasks');
+  const tasks = await r.json();
+  mc.innerHTML = `
+    <div class="page-header"><h2>${t('p_mytasks')}</h2><p>${t('p_mytasks_sub')}</p></div>
+    ${tasks.map(renderTaskCard).join('') || emptyHTML('📋',t('no_mytasks'))}
+  `;
+}
+
+function renderTaskCard(task) {
+  const isUser = currentUser.role==='user';
+  return `<div class="task-card" id="task-${task.id}">
+    <div class="task-header">
+      <div>
+        <div class="task-title">${task.title}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">${timeAgo(task.createdAt)}</div>
+      </div>
+      <div class="status-badge ${task.status==='done'?'status-done':'status-pending'}">${task.status==='done'?'✅ '+t('st_ready'):'⏳ '+t('st_waiting')}</div>
+    </div>
+    ${task.description?`<div class="task-desc">${task.description}</div>`:''}
+    <div class="card-actions">
+      ${task.file||task.downloadUrl?`<a href="${task.downloadUrl||'/uploads/'+task.file?.filename}" download="${task.file?.originalName||'file'}" class="btn-sm btn-blue">${t('btn_download')}</a>`:''}
+      ${isUser && task.status==='pending'?`<button class="btn-sm btn-green" onclick="openDoneModal('${task.id}')">${t('btn_mark_done')}</button>`:''}
+    </div>
+    ${task.status==='done'?`
+      <div class="done-result">
+        <div class="done-result-title">${t('done_resp')}</div>
+        ${task.doneNote?`<div style="font-size:13px;margin-bottom:6px">💬 ${task.doneNote}</div>`:''}
+        ${task.doneFile?`<a href="${task.doneFileUrl||'/uploads/'+task.doneFile.filename}" download="${task.doneFile.originalName}" class="btn-sm btn-green">${t('btn_download')} ${task.doneFile.originalName}</a>`:''}
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">${timeAgo(task.doneAt)}</div>
+      </div>`:''}
+  </div>`;
+}
+
+function openDoneModal(id) {
+  document.getElementById('done-task-id').value = id;
+  document.getElementById('done-note').value = '';
+  document.getElementById('done-file').value = '';
+  document.getElementById('done-file-label').textContent = '📎';
+  document.getElementById('done-msg').innerHTML = '';
+  openModal('modal-done');
+}
+
+async function submitDone() {
+  const id = document.getElementById('done-task-id').value;
+  const note = document.getElementById('done-note').value.trim();
+  const fileInput = document.getElementById('done-file');
+  const msg = document.getElementById('done-msg');
+  const fd = new FormData();
+  fd.append('note', note);
+  if (fileInput.files[0]) fd.append('file', fileInput.files[0]);
+  const r = await fetch(`/api/tasks/${id}/done`,{method:'POST',body:fd});
+  if (r.ok) {
+    toast(t('toast_admin_notified'));
+    closeModal('modal-done');
+    renderUserTasks();
+    updateTaskBadge();
+  } else {
+    msg.innerHTML = '<div class="msg error">...</div>';
+  }
+}
+
+async function renderUserFiles() {
+  const mc = document.getElementById('main-content');
+  const r = await fetch('/api/files');
+  const files = await r.json();
+  mc.innerHTML = `
+    <div class="page-header"><h2>${t('p_myfiles')}</h2><p>${t('p_myfiles_sub')}</p></div>
+    <div class="cards-grid">${files.map(f=>renderFileCard(f,false,true)).join('') || emptyHTML('📭',t('no_files'))}</div>
+  `;
+}
+
+function renderFileCard(f, adminDelete=false, userDelete=false) {
+  const canDelete = adminDelete || (userDelete && (f.uploadedBy||f.uploaded_by)===currentUser?.id);
+  const delFn = adminDelete ? `deleteAdminFile('${f.id}')` : `deleteUserFile('${f.id}')`;
+  return `<div class="card" id="fc-${f.id}">
+    <div class="card-top">
+      <div class="file-icon">${fileIcon(f.mimetype||'')}</div>
+      <div>
+        <div class="card-name">${f.originalName||f.original_name}</div>
+        <div class="card-sub">${formatSize(f.size)}</div>
+      </div>
+    </div>
+    <div class="card-meta">
+      <span>👤 ${f.uploaderName||f.uploader_name||'?'}</span>
+      <span>${timeAgo(f.uploadedAt||f.uploaded_at)}</span>
+    </div>
+    <div class="card-actions">
+      <a href="${f.downloadUrl||'/uploads/'+f.filename}" download="${f.originalName||f.original_name}" class="btn-sm btn-blue" style="flex:1;text-align:center">${t('btn_download')}</a>
+      ${canDelete?`<button class="btn-sm btn-red" onclick="${delFn}">${t('btn_delete')}</button>`:''}
+    </div>
+  </div>`;
+}
+
+async function deleteAdminFile(id) {
+  if (!confirm(t('confirm_delete_file'))) return;
+  const r = await fetch(`/api/admin/files/${id}`,{method:'DELETE'});
+  if (r.ok) { toast(t('toast_file_deleted')); document.getElementById('fc-'+id)?.remove(); }
+  else toast('..','error');
+}
+async function deleteUserFile(id) {
+  if (!confirm(t('confirm_delete_file'))) return;
+  const r = await fetch(`/api/files/${id}`,{method:'DELETE'});
+  if (r.ok) { toast(t('toast_file_deleted')); renderUserFiles(); }
+}
+
+// ==================== ADMIN MODALS ====================
+
+async function openTaskModal() {
+  const r = await fetch('/api/admin/users');
+  const users = await r.json();
+  if (!users.length) { toast(t('err_no_users'),'error'); return; }
+  document.getElementById('task-user').innerHTML = users.map(u=>`<option value="${u.id}">${u.fullname} (@${u.username})</option>`).join('');
+  document.getElementById('task-title').value='';
+  document.getElementById('task-desc').value='';
+  document.getElementById('task-file').value='';
+  document.getElementById('task-file-label').textContent='📎';
+  document.getElementById('task-msg').innerHTML='';
+  openModal('modal-task');
+}
+async function openTaskModalFor(userId) {
+  await openTaskModal();
+  document.getElementById('task-user').value = userId;
+}
+async function sendTask() {
+  const assignedTo = document.getElementById('task-user').value;
+  const title = document.getElementById('task-title').value.trim();
+  const description = document.getElementById('task-desc').value.trim();
+  const fileInput = document.getElementById('task-file');
+  const msg = document.getElementById('task-msg');
+  if (!title) { msg.innerHTML=`<div class="msg error">${t('err_task_title')}</div>`; return; }
+  const fd = new FormData();
+  fd.append('assignedTo',assignedTo); fd.append('title',title); fd.append('description',description);
+  if (fileInput.files[0]) fd.append('file',fileInput.files[0]);
+  const r = await fetch('/api/admin/tasks',{method:'POST',body:fd});
+  if (r.ok) {
+    toast(t('toast_task_sent')); closeModal('modal-task');
+    if (document.getElementById('tasks-list')) loadAdminTasks();
+  } else { const d=await r.json(); msg.innerHTML=`<div class="msg error">${d.error}</div>`; }
+}
+
+async function createUser() {
+  const fullname=document.getElementById('new-fullname').value.trim();
+  const username=document.getElementById('new-username').value.trim();
+  const password=document.getElementById('new-password').value;
+  const msg=document.getElementById('adduser-msg');
+  if (!fullname||!username||!password) { msg.innerHTML=`<div class="msg error">${t('err_fill_all')}</div>`; return; }
+  const r=await fetch('/api/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullname,username,password})});
+  const d=await r.json();
+  if (r.ok) {
+    toast(t('toast_user_created')); closeModal('modal-adduser');
+    ['new-fullname','new-username','new-password'].forEach(id=>document.getElementById(id).value='');
+    if (document.getElementById('users-list')) loadUsersTable();
+  } else { msg.innerHTML=`<div class="msg error">${d.error}</div>`; }
+}
+async function deleteUser(id) {
+  if (!confirm(t('confirm_delete_user'))) return;
+  const r=await fetch(`/api/admin/users/${id}`,{method:'DELETE'});
+  if (r.ok) { toast(t('toast_deleted')); loadUsersTable(); }
+}
+function openEditUser(id, fullname, username) {
+  document.getElementById('edit-user-id').value=id;
+  document.getElementById('edit-fullname').value=fullname;
+  document.getElementById('edit-username').value=username;
+  document.getElementById('edit-password').value='';
+  document.getElementById('edituser-msg').innerHTML='';
+  openModal('modal-edituser');
+}
+async function updateUser() {
+  const id=document.getElementById('edit-user-id').value;
+  const fullname=document.getElementById('edit-fullname').value.trim();
+  const username=document.getElementById('edit-username').value.trim();
+  const password=document.getElementById('edit-password').value;
+  const msg=document.getElementById('edituser-msg');
+  if (!fullname||!username) { msg.innerHTML=`<div class="msg error">${t('err_fill_all')}</div>`; return; }
+  const body={fullname,username}; if (password) body.password=password;
+  const r=await fetch(`/api/admin/users/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if (r.ok) {
+    toast(t('toast_saved')); closeModal('modal-edituser');
+    if (document.getElementById('users-list')) loadUsersTable();
+  } else { msg.innerHTML=`<div class="msg error">${d.error}</div>`; }
+}
+
+async function acceptTask(id, btn) {
+  const r=await fetch(`/api/admin/tasks/${id}/accept`,{method:'POST'});
+  if (r.ok) {
+    toast(t('toast_accepted'));
+    btn.outerHTML=`<span style="font-size:12px;color:var(--accent3);padding:4px 8px">${t('btn_accepted')}</span>`;
+  } else { const d=await r.json(); toast(d.error||'..','error'); }
+}
+
+// ==================== NOTIFICATIONS ====================
+
+async function pollNotifs() {
+  if (currentUser?.role!=='admin') return;
+  try {
+    const r=await fetch('/api/admin/notifications');
+    const notifs=await r.json();
+    const unread=notifs.filter(n=>!n.read).length;
+    const cnt=document.getElementById('notif-count');
+    cnt.textContent=unread; cnt.style.display=unread>0?'flex':'none';
+    if (notifOpen) renderNotifs(notifs);
+  } catch(e) {}
+  setTimeout(pollNotifs,5000);
+}
+function renderNotifs(notifs) {
+  const el=document.getElementById('notif-list');
+  if (!notifs.length) { el.innerHTML=`<div style="color:var(--muted);font-size:14px;text-align:center;padding:32px">${t('no_notif')}</div>`; return; }
+  el.innerHTML=notifs.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}" onclick="markNotifRead('${n.id}',this)">
+      <div class="notif-msg">✅ <b>${n.user_name||n.userName}</b>: "${n.task_title||n.taskTitle}"</div>
+      ${n.note?`<div style="font-size:12px;color:var(--muted);margin-top:4px">💬 ${n.note}</div>`:''}
+      ${n.doneFile?`<div style="margin-top:6px" onclick="event.stopPropagation()"><a href="/uploads/${n.doneFile.filename}" download="${n.doneFile.originalName||n.doneFile.original_name}" class="btn-sm btn-green" style="font-size:11px">${t('btn_download')} ${n.doneFile.originalName||n.doneFile.original_name}</a></div>`:''}
+      <div class="notif-time" style="margin-top:6px">${timeAgo(n.created_at||n.createdAt)}</div>
+    </div>`).join('');
+}
+async function markNotifRead(id, el) {
+  const r=await fetch(`/api/admin/notifications/${id}/read`,{method:'POST'});
+  const d=await r.json();
+  el.classList.remove('unread');
+  const cnt=document.getElementById('notif-count');
+  cnt.textContent=d.unread; cnt.style.display=d.unread>0?'flex':'none';
+}
+async function readAllNotifs() {
+  await fetch('/api/admin/notifications/read-all',{method:'POST'});
+  const cnt=document.getElementById('notif-count');
+  cnt.textContent='0'; cnt.style.display='none';
+  document.querySelectorAll('#notif-list .notif-item').forEach(el=>el.classList.remove('unread'));
+  toast(t('toast_readall'));
+}
+function toggleNotif() {
+  notifOpen=!notifOpen;
+  document.getElementById('notif-panel').classList.toggle('open',notifOpen);
+  if (notifOpen) fetch('/api/admin/notifications').then(r=>r.json()).then(renderNotifs);
+}
+
+function toggleUserNotif() {
+  userNotifOpen=!userNotifOpen;
+  document.getElementById('user-notif-panel').classList.toggle('open',userNotifOpen);
+  if (userNotifOpen) loadUserNotifs();
+}
+async function loadUserNotifs() {
+  const r=await fetch('/api/notifications');
+  const notifs=await r.json();
+  const el=document.getElementById('user-notif-list');
+  if (!el) return;
+  if (!notifs.length) { el.innerHTML=`<div style="color:var(--muted);font-size:14px;text-align:center;padding:32px">${t('no_notif')}</div>`; return; }
+  el.innerHTML=notifs.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}" onclick="markUserNotifRead('${n.id}',this)">
+      <div class="notif-msg">🎉 ${n.message}</div>
+      <div class="notif-time" style="margin-top:6px">${timeAgo(n.created_at||n.createdAt)}</div>
+    </div>`).join('');
+}
+async function markUserNotifRead(id, el) {
+  const r=await fetch(`/api/notifications/${id}/read`,{method:'POST'});
+  const d=await r.json();
+  el.classList.remove('unread');
+  const cnt=document.getElementById('user-notif-count');
+  cnt.textContent=d.unread; cnt.style.display=d.unread>0?'flex':'none';
+}
+async function readAllUserNotifs() {
+  await fetch('/api/notifications/read-all',{method:'POST'});
+  const cnt=document.getElementById('user-notif-count');
+  cnt.textContent='0'; cnt.style.display='none';
+  document.querySelectorAll('#user-notif-list .notif-item').forEach(el=>el.classList.remove('unread'));
+  toast(t('toast_readall'));
+}
+async function pollUserNotifs() {
+  if (currentUser?.role!=='user') return;
+  try {
+    const r=await fetch('/api/notifications');
+    const notifs=await r.json();
+    const unread=notifs.filter(n=>!n.read).length;
+    const cnt=document.getElementById('user-notif-count');
+    if (cnt) { cnt.textContent=unread; cnt.style.display=unread>0?'flex':'none'; }
+  } catch(e) {}
+  setTimeout(pollUserNotifs,8000);
+}
+async function pollUserTasks() {
+  if (currentUser?.role!=='user') return;
+  try {
+    const r=await fetch('/api/tasks');
+    const tasks=await r.json();
+    const pending=tasks.filter(t=>t.status==='pending').length;
+    const badge=document.getElementById('task-badge');
+    if (badge) { badge.textContent=pending; badge.style.display=pending>0?'':'none'; }
+  } catch(e) {}
+  setTimeout(pollUserTasks,10000);
+}
+async function updateTaskBadge() {
+  const r=await fetch('/api/tasks');
+  const tasks=await r.json();
+  const pending=tasks.filter(t=>t.status==='pending').length;
+  const badge=document.getElementById('task-badge');
+  if (badge) { badge.textContent=pending; badge.style.display=pending>0?'':'none'; }
+}
+
+// ==================== AVATAR ====================
+function updateNavAvatar(user) {
+  const el=document.getElementById('nav-avatar');
+  if (user.avatar) el.innerHTML=`<img src="${user.avatar}?t=${Date.now()}" class="avatar-img">`;
+  else el.textContent=initials(user.fullname);
+}
+function openAvatarModal() {
+  const preview=document.getElementById('modal-avatar-preview');
+  if (currentUser.avatar) preview.innerHTML=`<img src="${currentUser.avatar}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover;border-radius:17px">`;
+  else preview.innerHTML=`<span>${initials(currentUser.fullname)}</span>`;
+  document.getElementById('avatar-file').value='';
+  document.getElementById('m-btn-saveavatar').style.display='none';
+  document.getElementById('avatar-msg').innerHTML='';
+  openModal('modal-avatar');
+}
+function previewAvatar(input) {
+  if (!input.files[0]) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    document.getElementById('modal-avatar-preview').innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:17px">`;
+    document.getElementById('m-btn-saveavatar').style.display='';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+async function uploadAvatar() {
+  const fileInput=document.getElementById('avatar-file');
+  const msg=document.getElementById('avatar-msg');
+  if (!fileInput.files[0]) return;
+  const fd=new FormData(); fd.append('avatar',fileInput.files[0]);
+  const r=await fetch('/api/avatar',{method:'POST',body:fd});
+  const d=await r.json();
+  if (r.ok) {
+    currentUser.avatar=d.avatar; updateNavAvatar(currentUser);
+    toast(t('toast_avatar')); closeModal('modal-avatar');
+  } else { msg.innerHTML=`<div class="msg error">${d.error||'...'}</div>`; }
+}
+
+// ==================== THEME ====================
+function toggleTheme() {
+  const isLight=document.body.classList.toggle('light');
+  localStorage.setItem('theme',isLight?'light':'dark');
+  document.getElementById('theme-btn').textContent=isLight?'🌙':'☀️';
+}
+function applyTheme() {
+  const saved=localStorage.getItem('theme');
+  if (saved==='light') { document.body.classList.add('light'); const b=document.getElementById('theme-btn'); if(b) b.textContent='🌙'; }
+}
+
+// ===== INIT =====
+(async () => {
+  applyTheme();
+  setLang(currentLang);
+  try {
+    const r=await fetch('/api/me');
+    if (r.ok) { currentUser=await r.json(); showApp(); }
+  } catch(e) {}
+})();
+
+setInterval(()=>{ if(currentUser) fetch('/api/heartbeat',{method:'POST'}); }, 10*60*1000);
+</script>
+</body>
+</html>
