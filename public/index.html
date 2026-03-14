@@ -252,12 +252,12 @@ if (localStorage.getItem('theme') === 'light') {
     </div>
     <div class="form-group">
       <label id="lbl-username">Login</label>
-      <input type="text" id="login-username" placeholder="loginňiz">
+      <input type="text" id="login-username" placeholder="ulanyjy_ady>
     </div>
     <div class="form-group">
       <label id="lbl-password">Parol</label>
       <div style="position:relative">
-        <input type="password" id="login-password" placeholder="••••••••" style="padding-right:44px">
+        <input type="password" id="login-password" placeholder="********" style="padding-right:44px">
         <button type="button" onclick="togglePass()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;color:var(--muted)" id="pass-eye">👁️</button>
       </div>
     </div>
@@ -270,8 +270,10 @@ if (localStorage.getItem('theme') === 'light') {
 <div id="app-screen">
   <nav class="navbar">
     <div class="nav-logo">File<span class="accent">Share</span><span id="admin-badge" class="admin-badge" style="display:none">ADMIN</span></div>
-    <div id="notif-bell" class="notif-bell" onclick="toggleNotif()" style="display:none">🔔<div class="notif-count" id="notif-count"></div></div>
-    <div id="user-notif-bell" class="notif-bell" onclick="toggleUserNotif()" style="display:none">🔔<div class="notif-count" id="user-notif-count"></div></div>
+<div id="notif-bell" class="notif-bell" onclick="toggleNotif()" style="display:none">
+    🔔
+    <div class="notif-count" id="notif-count"></div>
+</div>
     <div class="nav-user">
       <div class="avatar" id="nav-avatar" style="cursor:pointer" onclick="openAvatarModal()" title="Surat üýtget">?</div>
       <span class="nav-username" id="nav-username">—</span>
